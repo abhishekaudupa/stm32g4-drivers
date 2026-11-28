@@ -174,6 +174,10 @@ void LPUART1_IRQHandler(void) {
         if (ringbuf_pop(&lpuart_tx_ringbuf, &(LPUART->LPUART_TDR), 1) == 0)
             CLR_BIT(LPUART->LPUART_CR1, LPUART_CR1_TXEIE_POS);
     }
+
+    if (TST_BIT(LPUART->LPUART_ISR, LPUART_ISR_RXFNE_POS)) {
+        ringbuf_push(&lpuart_rx_ringbuf, &(LPUART->LPUART_RDR), 1);
+    }
 }
 
 __inline void enable_lpuart_clock(void) {
@@ -259,6 +263,7 @@ __inline void init_lpuart(const LPUART_Config config) {
         enable_lpuart_fifo();
     enable_lpuart();
     lpuart_send_idle_frame();
+    enable_lpuart_rx();
     if (config.interrupt)
         enable_lpuart_irq();
 
@@ -289,6 +294,18 @@ __inline uint8_t lpuart_tx_sync(const uint8_t *data, const uint8_t len) {
 
 __inline uint8_t lpuart_transmit_data(const uint8_t *data, const uint8_t len) {
     return lpuart_config.interrupt? lpuart_tx_async(data, len): lpuart_tx_sync(data, len);
+}
+
+__inline uint8_t lpuart_receive_data(uint8_t *const data, const uint8_t len) {
+    uint8_t i = 0;
+    if (lpuart_config.interrupt) {
+        return ringbuf_pop(&lpuart_rx_ringbuf, data, len);
+    } else {
+        while (TST_BIT(LPUART->LPUART_ISR, LPUART_ISR_RXFNE_POS) && (i < len)) {
+            data[i++] = LPUART->LPUART_RDR;
+        }
+    }
+    return i;
 }
 
 #endif
