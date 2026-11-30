@@ -292,7 +292,7 @@ __inline uint8_t lpuart_tx_sync(const uint8_t *data, const uint8_t len) {
     return i;
 }
 
-__inline uint8_t lpuart_transmit_data(const uint8_t *data, const uint8_t len) {
+__inline uint8_t lpuart_transmit_data(const uint8_t *const data, const uint8_t len) {
     return lpuart_config.interrupt? lpuart_tx_async(data, len): lpuart_tx_sync(data, len);
 }
 
