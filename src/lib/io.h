@@ -3,7 +3,7 @@
 
 #include <utils/utils.h>
 #include <stdarg.h>
-#include <drivers/lpuart/lpuart.h>
+#include <stdint.h>
 
 typedef uint8_t (*serial_transmit_t)(const uint8_t *const data, const uint8_t len);
 typedef uint8_t (*serial_receive_t)(uint8_t *const data, const uint8_t len);
